@@ -1,0 +1,145 @@
+{
+  "_descricao": "Serviços que o cadastro marca como AMBOS (executados pela própria unidade e por terceiro). O relatório de serviço/classificação do SCNES não traz essa informação; o build (scripts/fonte-cnes.mjs) marca TERCEIRO = AMBOS nas linhas com a mesma unidade, código e CNES do terceiro. AMBOS conta como serviço próprio nas regras. Origem: DADOS CNES-uNIDADES_19112026.xlsx (base publicada em 25/11/2026).",
+  "servicos": [
+    {
+      "unidade": "CSSI",
+      "codigo": "145 - 010",
+      "cnes": "2126494",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES EM OUTROS LIQUIDOS BIOLOGICOS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "142 - 002",
+      "cnes": "27022",
+      "servico": "SERVICO DE ENDOSCOPIA",
+      "classificacao": "DO APARELHO RESPIRATORIO"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 001",
+      "cnes": "2695014",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES BIOQUIMICOS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 004",
+      "cnes": "5368049",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES COPROLOGICOS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 005",
+      "cnes": "5368049",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES DE UROANALISE"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 010",
+      "cnes": "2695014",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES EM OUTROS LIQUIDOS BIOLOGICOS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 002",
+      "cnes": "2695014",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES HEMATOLOGICOS E HEMOSTASIA"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 006",
+      "cnes": "2695014",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES HORMONAIS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 013",
+      "cnes": "2695014",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES IMUNOHEMATOLOGICOS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 009",
+      "cnes": "5368049",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES MICROBIOLOGICOS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "145 - 003",
+      "cnes": "2695014",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES SOROLOGICOS E IMUNOLOGICOS"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "121 - 003",
+      "cnes": "3543838",
+      "servico": "SERVICO DE DIAGNOSTICO POR IMAGEM",
+      "classificacao": "TOMOGRAFIA COMPUTADORIZADA"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "121 - 002",
+      "cnes": "3052133",
+      "servico": "SERVICO DE DIAGNOSTICO POR IMAGEM",
+      "classificacao": "ULTRASONOGRAFIA"
+    },
+    {
+      "unidade": "HAC",
+      "codigo": "121 - 002",
+      "cnes": "3543838",
+      "servico": "SERVICO DE DIAGNOSTICO POR IMAGEM",
+      "classificacao": "ULTRASONOGRAFIA"
+    },
+    {
+      "unidade": "HJXXIII",
+      "codigo": "145 - 002",
+      "cnes": "4034325",
+      "servico": "SERVICO DE DIAGNOSTICO DE LABORATORIO CLINICO",
+      "classificacao": "EXAMES HEMATOLOGICOS E HEMOSTASIA"
+    },
+    {
+      "unidade": "HRAD",
+      "codigo": "121 - 003",
+      "cnes": "2208970",
+      "servico": "SERVICO DE DIAGNOSTICO POR IMAGEM",
+      "classificacao": "TOMOGRAFIA COMPUTADORIZADA"
+    },
+    {
+      "unidade": "HRAD",
+      "codigo": "121 - 003",
+      "cnes": "2726734",
+      "servico": "SERVICO DE DIAGNOSTICO POR IMAGEM",
+      "classificacao": "TOMOGRAFIA COMPUTADORIZADA"
+    },
+    {
+      "unidade": "HRJP",
+      "codigo": "128 - 002",
+      "cnes": "2153513",
+      "servico": "SERVICO DE HEMOTERAPIA",
+      "classificacao": "DIAGNOSTICO EM HEMOTERAPIA"
+    },
+    {
+      "unidade": "HRJP",
+      "codigo": "142 - 001",
+      "cnes": "2153866",
+      "servico": "SERVICO DE ENDOSCOPIA",
+      "classificacao": "DO APARELHO DIGESTIVO"
+    },
+    {
+      "unidade": "HCM",
+      "codigo": "128 - 001",
+      "cnes": "4034325",
+      "servico": "SERVICO DE HEMOTERAPIA",
+      "classificacao": "PROCEDIMENTOS DESTINADOS A OBTENCAO DO SANGUE PFINS DE ASSI"
+    }
+  ]
+}

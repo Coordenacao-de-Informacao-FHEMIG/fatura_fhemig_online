@@ -6,6 +6,8 @@
 //   - Profissionais (relatório do CNES): UNIDADE, Nome, CNS, CBO, Descrição, Vinculação, CH Outro, CH Amb., CH Hosp.
 //   - CBOs assistenciais: CBO, Descrição (sem UNIDADE)
 // Também aceita .csv só com os profissionais.
+// A fonte atual (desde 10/12/2026) é a pasta de relatórios do SCNES: ver scripts/fonte-cnes.mjs,
+// que devolve o mesmo formato. Este leitor fica para a planilha única antiga.
 //
 // Saída (scripts/preparar-vm.mjs grava): bases/geral/base-geral.json, já limpo, que o site filtra pela
 // unidade selecionada (src/engine/comum/base-geral.js), e bases/geral/CBO_assistencial.xlsx para o Checa.
@@ -14,7 +16,7 @@ import { basename } from 'node:path';
 
 /** Cabeçalhos da saída: casam com os leitores do Hospitalar (regras.js) e do Ambulatorial (mapeamento_colunas.json). */
 export const COLUNAS = {
-  profissionais: ['UNIDADE', 'NOME', 'CNS', 'CBO', 'DESCRICAO CBO', 'VINCULO', 'CH OUTROS', 'CH AMBULATORIAL', 'CH HOSPITALAR'],
+  profissionais: ['UNIDADE', 'NOME', 'CPF', 'CNS', 'CBO', 'DESCRICAO CBO', 'VINCULO', 'CH OUTROS', 'CH AMBULATORIAL', 'CH HOSPITALAR'],
   servico: ['UNIDADE', 'CODIGO', 'SERVICO', 'CLASSIFICACAO', 'TERCEIRO', 'CNES'],
   habilitacao: ['UNIDADE', 'HABILITACAO', 'DESCRICAO', 'ORIGEM', 'COMP INICIAL', 'COMP FINAL', 'PORTARIA'],
 };
@@ -27,6 +29,7 @@ const APELIDOS = { HXXIII: 'HJXXIII', HJ23: 'HJXXIII' };
 const SINONIMOS = {
   UNIDADE: ['UNIDADE', 'SIGLA', 'SIGLAUNIDADE'],
   NOME: ['NOME', 'NOMEPROFISSIONAL', 'PROFISSIONAL'],
+  CPF: ['CPF', 'CPFPROFISSIONAL'],
   CNS: ['CNS', 'CNSPROFISSIONAL', 'CARTAOSUS'],
   CBO: ['CBO', 'CODIGOCBO', 'CODCBO'],
   DESCRICAO: ['DESCRICAO', 'DESCRICAOCBO', 'OCUPACAO', 'DESCRICAODOCBO'],
@@ -193,7 +196,8 @@ export async function lerBaseGeral(caminho, siglas) {
             const n = Number.parseFloat(String(v(l, col) ?? '').replace(',', '.'));
             return Number.isFinite(n) ? n : 0;
           };
-          linha = [texto(v(l, 'NOME')), cns, cbo, texto(v(l, 'DESCRICAO')), texto(v(l, 'VINCULO')), horas('CH_OUTROS'), horas('CH_AMB'), horas('CH_HOSP')];
+          const cpf = String(v(l, 'CPF') ?? '').replace(/\D/g, '');
+          linha = [texto(v(l, 'NOME')), cpf.length >= 9 && cpf.length <= 11 ? cpf.padStart(11, '0') : '', cns, cbo, texto(v(l, 'DESCRICAO')), texto(v(l, 'VINCULO')), horas('CH_OUTROS'), horas('CH_AMB'), horas('CH_HOSP')];
         }
       } else if (tipo === 'servico') {
         const codigo = texto(v(l, 'CODIGO'));

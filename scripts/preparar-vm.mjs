@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } f
 import { join } from 'node:path';
 import { UNIDADES } from '../src/engine/unidades.js';
 import { lerBaseGeral, NOME_TABELA } from './base-geral.mjs';
+import { ehFonteCnes, lerFonteCnes } from './fonte-cnes.mjs';
 
 // Ordem importa: o primeiro padrao que casar define o tipo
 // ("Carga Horaria Profissionais HRBJA" e carga horaria, nao profissionais).
@@ -136,7 +137,18 @@ export async function prepararVm(destino) {
   const saidaCbo = join(destino, CAMINHO_CBO);
   const fontes = existsSync(pastaGeral) ? readdirSync(pastaGeral).filter((n) => !ignorado(n) && EXTENSOES_GERAL.test(n)).sort() : [];
   let geral = null;
-  if (fontes.length > 1) erros.push(`geral/: há ${fontes.length} arquivos (${fontes.join(', ')}). Deixe só a base geral atual.`);
+  if (existsSync(pastaGeral) && ehFonteCnes(pastaGeral)) {
+    // Relatórios do SCNES (PDFs de habilitações e de profissionais + planilha de serviço/classificação).
+    const pastas = readdirSync(pastaGeral).filter((n) => !ignorado(n) && ehPasta(join(pastaGeral, n)));
+    try {
+      geral = await lerFonteCnes(pastaGeral, SIGLAS);
+      avisos.push(...geral.avisos.map((a) => `geral/${a}`));
+      geral.fonte = pastas.length === 1 && !fontes.length ? pastas[0] : 'relatórios do SCNES';
+      console.log(`Fonte da base geral: ${geral.descricao}`);
+    } catch (e) {
+      erros.push(`geral/${e.message}`);
+    }
+  } else if (fontes.length > 1) erros.push(`geral/: há ${fontes.length} arquivos (${fontes.join(', ')}). Deixe só a base geral atual.`);
   else if (fontes.length === 1) {
     try {
       geral = await lerBaseGeral(join(pastaGeral, fontes[0]), SIGLAS);

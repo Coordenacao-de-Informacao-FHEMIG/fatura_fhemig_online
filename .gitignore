@@ -5,6 +5,8 @@ dist-*/
 dados/vm/**
 !dados/vm/**/
 !dados/vm/LEIA-ME.md
+# Lista de serviços AMBOS (unidade, código de serviço e CNES do terceiro; sem dados pessoais).
+!dados/vm/servicos-ambos.json
 # Exceção: Habilitação e Serviço/Classificação reais (cadastro da unidade, sem dados pessoais).
 # Profissionais, Carga horária e ADC (nome, CPF, CNS) continuam FORA do git.
 !dados/vm/bases/hospitalar/*/Habilita*.xlsx
