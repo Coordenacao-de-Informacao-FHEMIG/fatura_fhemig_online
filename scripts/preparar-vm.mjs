@@ -15,31 +15,8 @@ import { join } from 'node:path';
 import { UNIDADES } from '../src/engine/unidades.js';
 import { lerBaseGeral, NOME_TABELA } from './base-geral.mjs';
 import { ehFonteCnes, lerFonteCnes } from './fonte-cnes.mjs';
+import { DA_BASE_GERAL, TIPOS } from './slots-bases.mjs';
 
-// Ordem importa: o primeiro padrao que casar define o tipo
-// ("Carga Horaria Profissionais HRBJA" e carga horaria, nao profissionais).
-const TIPOS = {
-  hospitalar: [
-    ['servico', /servi/, 'Serviço e Classificação'],
-    ['habilitacao', /habilita/, 'Habilitações'],
-    ['profissionais', /profissiona/, 'Profissionais'],
-  ],
-  ambulatorial: [
-    ['carga_horaria', /carga/, 'Carga horária'],
-    ['servico_classificacao', /servi/, 'Serviço/Classificação'],
-    ['habilitacao', /habilita/, 'Habilitações'],
-    ['profissionais', /profissiona/, 'Profissionais'],
-  ],
-  checa: [
-    ['adc', /\badc\b/, 'Profissionais ADC'],
-    ['cbo', /\bcbo\b/, 'CBO assistencial'],
-  ],
-};
-// Slot de cada ferramenta -> tabela da base geral que o preenche.
-const DA_BASE_GERAL = {
-  hospitalar: { servico: 'servico', habilitacao: 'habilitacao', profissionais: 'profissionais' },
-  ambulatorial: { servico_classificacao: 'servico', habilitacao: 'habilitacao', profissionais: 'profissionais', carga_horaria: 'profissionais' },
-};
 const EXTENSOES = /\.(xlsx|xlsm)$/i;
 const EXTENSOES_GERAL = /\.(csv|xlsx|xlsm)$/i;
 const SIGLAS = UNIDADES.map((u) => u.sigla).filter((s) => s !== 'ADC');

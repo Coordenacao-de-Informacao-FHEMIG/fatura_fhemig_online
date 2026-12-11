@@ -15,7 +15,8 @@
     "api": "node --disable-warning=ExperimentalWarning servidor/index.mjs",
     "api:dev": "node --disable-warning=ExperimentalWarning servidor/index.mjs --dev",
     "api:cli": "node --disable-warning=ExperimentalWarning servidor/cli.mjs",
-    "api:demo": "node --disable-warning=ExperimentalWarning servidor/cli.mjs demo"
+    "api:demo": "node --disable-warning=ExperimentalWarning servidor/cli.mjs demo",
+    "gerar-bases:empacotar": "node scripts/empacotar-gerar-bases.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

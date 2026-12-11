@@ -44,7 +44,12 @@ let pdfjs = null;
 async function linhasDoPdf(caminho) {
   pdfjs ??= await import('pdfjs-dist/legacy/build/pdf.mjs');
   const tarefa = pdfjs.getDocument({ data: new Uint8Array(readFileSync(caminho)), isEvalSupported: false, disableFontFace: true, verbosity: 0 });
-  const doc = await tarefa.promise;
+  let doc;
+  try {
+    doc = await tarefa.promise;
+  } catch (e) {
+    throw new Error(`${basename(caminho)}: não é um PDF legível (${e.message}). Baixe o relatório de novo no SCNES.`);
+  }
   const paginas = [];
   for (let n = 1; n <= doc.numPages; n += 1) {
     const { items } = await (await doc.getPage(n)).getTextContent();
@@ -92,14 +97,14 @@ export function marcarAmbos(linhas, avisos, arquivo = AMBOS) {
     for (const l of alvo) l[4] = 'AMBOS';
     marcadas += alvo.length;
   }
-  if (servicos.length) console.log(`Serviços AMBOS (servicos-ambos.json): ${marcadas} de ${servicos.length} marcados.`);
+  if (servicos.length) console.log(`Serviços AMBOS (servicos-ambos.json): ${servicos.length} na lista, ${marcadas} linha(s) marcada(s).`);
   return marcadas;
 }
 
 /**
- * Lê a pasta. siglas: siglas válidas. Devolve { tabelas, cbosAssistenciais: null, porUnidade, temCarga, avisos, descricao }.
+ * Lê a pasta. siglas: siglas válidas. ambos: caminho do servicos-ambos.json; filtro: quais arquivos considerar. Devolve { tabelas, cbosAssistenciais: null, porUnidade, temCarga, avisos, descricao }.
  */
-export async function lerFonteCnes(pasta, siglas) {
+export async function lerFonteCnes(pasta, siglas, { ambos = AMBOS, filtro = () => true } = {}) {
   const avisos = [];
   const erros = [];
   const validas = new Set(siglas);
@@ -110,7 +115,7 @@ export async function lerFonteCnes(pasta, siglas) {
     return s || null;
   };
 
-  const todos = arquivos(pasta);
+  const todos = arquivos(pasta).filter(filtro);
   const rel = (p) => relative(pasta, p).replace(/\\/g, '/');
   const habs = todos.filter((p) => /\.pdf$/i.test(p) && /HABILITA/.test(chaveNome(basename(p))));
   const profs = todos.filter((p) => /\.pdf$/i.test(p) && /\bPROF/.test(chaveNome(basename(p))));
@@ -195,7 +200,7 @@ export async function lerFonteCnes(pasta, siglas) {
           terceiro ? 'SIM' : 'NÃO', terceiro ? carac.replace(/\D/g, '') : 'NAO INFORMADO']);
       }
       if (descartadas) avisos.push(`${rel(servs[0])}: ${descartadas} linha(s) sem código de serviço/classificação; descartada(s).`);
-      marcarAmbos(linhas, avisos);
+      marcarAmbos(linhas, avisos, ambos);
       guardar('servico', linhas);
       fontes.push(basename(servs[0]));
     }
@@ -268,7 +273,7 @@ export async function lerFonteCnes(pasta, siglas) {
   for (const [tabela, contagem] of Object.entries(porUnidade)) {
     const outras = new Set(Object.values(porUnidade).flatMap((c) => Object.keys(c)));
     const sem = [...outras].filter((s) => !contagem[s]).sort();
-    if (sem.length) avisos.push(`${NOME_TABELA[tabela]}: sem linhas de ${sem.join(', ')} (essas unidades usam a planilha da pasta da unidade, se houver, ou ficam bloqueadas).`);
+    if (sem.length) avisos.push(`${NOME_TABELA[tabela]}: sem linhas de ${sem.join(', ')}.`);
   }
   if (erros.length) throw new Error(erros.join('\n  '));
   return { tabelas, cbosAssistenciais: null, porUnidade, temCarga: Boolean(tabelas.profissionais), avisos, descricao: fontes.join('; ') };
