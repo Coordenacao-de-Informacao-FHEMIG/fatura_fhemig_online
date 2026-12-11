@@ -22,7 +22,7 @@ import { basename, join, resolve } from 'node:path';
 import * as pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import { gzipSync, unzipSync, zipSync } from 'fflate';
 import { lerFonteCnes } from './fonte-cnes.mjs';
-import { DA_BASE_GERAL, TIPOS } from './slots-bases.mjs';
+import { DA_BASE_GERAL, TIPOS, cnesDoChecaNoManifesto } from './slots-bases.mjs';
 import { NOME_TABELA } from './base-geral.mjs';
 import { UNIDADES } from '../src/engine/unidades.js';
 import { lerPlanilha } from '../src/engine/comum/planilha.js';
@@ -118,6 +118,7 @@ async function montar(pastaBases, saida) {
     manifest.checa[id] = { nome: achados[0], caminho: `bases/checa/${achados[0]}` };
     usados.add(achados[0]);
   }
+  manifest.checa.cnes = cnesDoChecaNoManifesto(Object.keys(geral.porUnidade.profissionais), `Bases de ${agora.toLocaleDateString('pt-BR')}`);
   writeFileSync(join(saida, 'bases', 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
   // ---- SIGTAP (opcional: sem fonte em Bases, o site continua com o SIGTAP que já tem).
@@ -216,7 +217,8 @@ async function principal() {
     'FONTES',
     `  ${r.geral.descricao}`,
     ...r.indice.bases.map((b) => `  SIGTAP ${b.competencia.slice(4)}/${b.competencia.slice(0, 4)}: ${b.rotulo}`),
-    ...Object.values(r.manifest.checa).map((c) => `  ChecaProfissionais: ${c.nome}`),
+    ...TIPOS.checa.filter(([id]) => r.manifest.checa[id]).map(([id]) => `  ChecaProfissionais: ${r.manifest.checa[id].nome}`),
+    `  ChecaProfissionais: CNES embutido de ${Object.keys(r.manifest.checa.cnes).length} unidades (tabela de profissionais)`,
     '',
     'LINHAS POR UNIDADE',
   ];

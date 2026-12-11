@@ -13,6 +13,8 @@ import {
 import { processarHospitalar } from './engine/hospitalar/processar.js';
 import { processarAmbulatorial } from './engine/ambulatorial/processar.js';
 import { processarChecaProfissionais } from './engine/checa/processar.js';
+import { cnesDaBaseGeral } from './engine/checa/leitura.js';
+import unidadesChecaCfg from './engine/checa/config/unidades.json' with { type: 'json' };
 
 // Raiz do site, enviada pela página no nome do worker (funciona também em subpasta).
 const BASE = new URL(self.name || import.meta.env.BASE_URL || '/', self.location.origin);
@@ -110,6 +112,14 @@ async function baseGeral(caminho) {
   }
 }
 
+/** CNES do Checa: embutido (tabela de profissionais da base geral) ou planilha enviada. */
+async function resolverCnes(slot) {
+  if (slot?.servidor && slot.unidade && /\.json$/i.test(slot.servidor)) {
+    return { ...(await cnesDaBaseGeral(await baseGeral(slot.servidor), slot.unidade, unidadesChecaCfg.unidades, slot.nome)), origem: 'base geral das unidades' };
+  }
+  return resolverArquivo(slot);
+}
+
 async function resolverPlanilha(slot) {
   if (slot?.servidor && slot.unidade && /\.json$/i.test(slot.servidor)) {
     const planilha = planilhaDaBaseGeral(await baseGeral(slot.servidor), slot.unidade, slot.tabela || 'profissionais');
@@ -157,7 +167,7 @@ async function processar(ferramenta, p, notify) {
   }
   if (ferramenta === 'checa') {
     const r = await processarChecaProfissionais({
-      tasy: await resolverArquivo(p.tasy), cnes: await resolverArquivo(p.cnes),
+      tasy: await resolverArquivo(p.tasy), cnes: await resolverCnes(p.cnes),
       adc: await resolverArquivo(p.adc), cbo: await resolverArquivo(p.cbo),
       unidade: p.unidade, notify,
     });

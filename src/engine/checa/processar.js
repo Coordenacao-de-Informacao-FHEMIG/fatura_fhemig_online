@@ -250,6 +250,7 @@ export async function processarChecaProfissionais({ tasy: tasyArq, cnes: cnesArq
     log.push(`${fmtDataHora(inicio)}  ${msg}`.replace(fmtDataHora(inicio), fmtDataHora(new Date())));
     if (tela) notify(msg);
   };
+  if (!cnesArq) throw new ErroEstrutura(`Ainda não há o CNES de ${unidadeSelecionada || 'esta unidade'} no sistema. Fale com o administrador.`);
   if (!adcArq) throw new ErroEstrutura('A instalação está sem a base ADC padrão (Profissionais ADC.xlsx). Selecione uma ADC existente na máquina.');
   if (!cboArq) throw new ErroEstrutura('A instalação está sem a planilha padrão de CBO assistencial (CBO_assistencial.xlsx). Selecione uma planilha existente na máquina.');
   const adcOrigem = adcArq.origem || 'LOCAL';
@@ -298,7 +299,7 @@ export async function processarChecaProfissionais({ tasy: tasyArq, cnes: cnesArq
   const hashes = { regras: await hashConfig(regras), alertas: await hashConfig(alertasCfg), unidades: await hashConfig(unidadesCfg) };
   const parametros = [
     ['Versão', APP_VERSION], ['Executado em', fmtDataHora(inicio)], ['Unidade', `${u.sigla} - ${u.nome}`], ['CNES da unidade', u.cnes],
-    ['Tasy', `${tasyArq.nome} (aba ${tasy.aba})`], ['CNES', `${cnesArq.nome} (aba ${cnes.aba})`], ['ADC', `${adcArq.nome} (aba ${adc.aba})`],
+    ['Tasy', `${tasyArq.nome} (aba ${tasy.aba})`], ['CNES', cnes.embutida ? `${cnesArq.nome} (embutido no sistema)` : `${cnesArq.nome} (aba ${cnes.aba})`], ['ADC', `${adcArq.nome} (aba ${adc.aba})`],
     ['Origem da ADC', adcOrigem], ['SHA-256 da ADC', adc.sha256], ['CBO assistencial', `${cboArq.nome} (aba ${cbo.aba})`], ['Origem do CBO assistencial', cboOrigem],
     ['SHA-256 do CBO assistencial', cbo.sha256], ['CBOs assistenciais na planilha', String(qtdAssist)],
     ['RG nas planilhas Tasy e CNES', ind.rg_disponivel ? 'Sim' : 'Não (cruzamento por RG inativo)'],

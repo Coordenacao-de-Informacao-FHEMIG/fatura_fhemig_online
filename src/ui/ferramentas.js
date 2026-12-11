@@ -46,14 +46,14 @@ export const FERRAMENTAS = [
     descricao: 'Compara o cadastro de profissionais do Tasy com o CNES da unidade, retira a ADC, consolida cada pessoa por CPF e aponta ausências, divergências de CBO e CNS e problemas de qualidade do cadastro.',
     entradas: [
       { id: 'tasy', rotulo: 'Relatório do Tasy', ajuda: 'Planilha de profissionais do Tasy da unidade (.xlsx)', aceita: '.xlsx,.xlsm' },
-      { id: 'cnes', rotulo: 'Planilha do CNES', ajuda: 'Título "CNES : 0000000 - NOME" e colunas CPF, CNS, nome e CBO', aceita: '.xlsx,.xlsm' },
     ],
     bases: [
+      { id: 'cnes', rotulo: 'Profissionais do CNES', ajuda: 'Relatório Profissionais por CBO do SCNES, embutido por unidade', porUnidade: true },
       { id: 'adc', rotulo: 'Profissionais da ADC', ajuda: 'Base padrão do servidor ou outra planilha' },
       { id: 'cbo', rotulo: 'CBO assistencial', ajuda: 'Colunas CBO e FHEMIG ASSISTENCIAL' },
     ],
     sigtap: false,
-    tituloBases: 'Bases de apoio',
+    tituloBases: 'Bases da unidade e de apoio',
   },
 ];
 

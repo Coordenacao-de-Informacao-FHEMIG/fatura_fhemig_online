@@ -147,6 +147,9 @@ export function identificarUnidade(tasy, cnes, cfgUnidades, unidadeSelecionada) 
   if (!uCnes) {
     throw new ErroUnidade(`Não foi possível identificar a unidade do CNES (${descCnes}). O título da planilha deve trazer "CNES : 0000000 - NOME" e o CNES deve estar em config/unidades.json.`);
   }
+  if (cnes.embutida && uTasy.sigla !== uCnes.sigla) {
+    throw new ErroUnidade(`O relatório do Tasy é de ${uTasy.sigla} (${descTasy}), mas a unidade selecionada no topo da tela é ${uCnes.sigla}. Selecione o Tasy de ${uCnes.sigla} ou troque a unidade.`);
+  }
   if (uTasy.sigla !== uCnes.sigla) {
     throw new ErroUnidade(`Tasy de ${uTasy.sigla} (${descTasy}) e CNES de ${uCnes.sigla} (${descCnes}). Selecione as duas planilhas da mesma unidade.`);
   }

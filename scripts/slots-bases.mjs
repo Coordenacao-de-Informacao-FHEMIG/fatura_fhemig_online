@@ -20,6 +20,13 @@ export const TIPOS = {
     ['cbo', /\bcbo\b/, 'CBO assistencial'],
   ],
 };
+/**
+ * CNES do ChecaProfissionais: um por unidade, tirado da tabela de profissionais da base geral
+ * (manifesto.checa.cnes[sigla]). O operador da unidade envia só o Tasy.
+ */
+export function cnesDoChecaNoManifesto(siglas, fonte, caminho = 'bases/geral/base-geral.json') {
+  return Object.fromEntries([...siglas].sort().map((sigla) => [sigla, { nome: `Profissionais ${sigla} · ${fonte}`, caminho, unidade: sigla, tabela: 'profissionais' }]));
+}
 // Slot de cada ferramenta -> tabela da base geral que o preenche.
 export const DA_BASE_GERAL = {
   hospitalar: { servico: 'servico', habilitacao: 'habilitacao', profissionais: 'profissionais' },

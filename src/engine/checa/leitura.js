@@ -2,6 +2,7 @@
 // fontes Tasy, CNES, ADC e CBO assistencial (core/leitura.py).
 import { semAcento } from '../comum/texto.js';
 import { lerPlanilha, sha256Hex } from '../comum/planilha.js';
+import { planilhaDaBaseGeral } from '../comum/base-geral.js';
 
 export const VALIDO = 'VALIDO';
 export const AUSENTE = 'AUSENTE';
@@ -141,22 +142,44 @@ export class Linha {
 }
 
 /**
+ * CNES embutido: a tabela de profissionais da base geral (relatórios "Profissionais por CBO" do
+ * SCNES) vira a planilha do CNES da unidade, com o título "CNES : 0000000 - NOME" que a
+ * conferência de unidade espera. unidades: config/unidades.json do Checa.
+ */
+export async function cnesDaBaseGeral(base, sigla, unidades, nome = `CNES ${sigla}`) {
+  const u = unidades.find((x) => x.sigla === sigla);
+  if (!u) throw new ErroEstrutura(`Unidade ${sigla} não cadastrada em config/unidades.json.`);
+  let planilha;
+  try {
+    planilha = planilhaDaBaseGeral(base, sigla, 'profissionais');
+  } catch {
+    throw new ErroEstrutura(`Ainda não há o CNES de ${sigla} no sistema. Fale com o administrador.`);
+  }
+  const aba = planilha.abas[0];
+  aba.linhas.unshift([`CNES : ${u.cnes.padStart(7, '0')} - ${u.nome}`]);
+  const sha256 = await sha256Hex(new TextEncoder().encode(JSON.stringify(aba.linhas)));
+  return { nome, planilha, sha256, embutida: true };
+}
+
+/**
  * ler_fonte: tipo TASY, CNES, ADC (assinatura do Tasy) ou CBO_ASSIST.
- * arquivo: {nome, bytes}
+ * arquivo: {nome, bytes} ou {nome, planilha, sha256, embutida} (CNES embutido, ver cnesDaBaseGeral).
  */
 export async function lerFonte(arquivo, tipo, regras) {
   const nome = arquivo.nome;
-  if (!/\.(xlsx|xlsm)$/i.test(nome)) throw new ErroEstrutura(`${nome}: use planilha .xlsx (encontrado ${nome.includes('.') ? nome.slice(nome.lastIndexOf('.')) : 'sem extensão'}).`);
+  if (!arquivo.planilha && !/\.(xlsx|xlsm)$/i.test(nome)) throw new ErroEstrutura(`${nome}: use planilha .xlsx (encontrado ${nome.includes('.') ? nome.slice(nome.lastIndexOf('.')) : 'sem extensão'}).`);
   const assinatura = regras.assinaturas[ASSINATURA_DO_TIPO[tipo]];
   const nulos = new Set([...(regras.valores_nulos || ['']).map((v) => v.toUpperCase()), '']);
   const cpfSent = new Set(regras.cpf_sentinela || []);
   const cnsSent = new Set(regras.cns_sentinela || []);
   const rgMin = (regras.rg || {}).minimo_digitos ?? 5;
-  let planilha;
-  try {
-    planilha = await lerPlanilha(arquivo.bytes, nome);
-  } catch (erro) {
-    throw new ErroEstrutura(erro.message);
+  let planilha = arquivo.planilha;
+  if (!planilha) {
+    try {
+      planilha = await lerPlanilha(arquivo.bytes, nome);
+    } catch (erro) {
+      throw new ErroEstrutura(erro.message);
+    }
   }
   let melhor = null;
   for (const ws of planilha.abas) {
@@ -179,7 +202,7 @@ export async function lerFonte(arquivo, tipo, regras) {
   }
   const colunas = Object.fromEntries(Object.entries(melhor.mapa).map(([c, i]) => [c, texto(melhor.valores[i])]));
   const fonte = {
-    tipo, arquivo: nome, aba: melhor.aba, linha_cabecalho: melhor.i + 1, titulo: melhor.titulo, colunas, linhas: [], sha256: '', linhas_vazias: 0,
+    tipo, arquivo: nome, embutida: !!arquivo.embutida, aba: melhor.aba, linha_cabecalho: melhor.i + 1, titulo: melhor.titulo, colunas, linhas: [], sha256: '', linhas_vazias: 0,
     cnesTitulo() {
       const m = (this.titulo || '').match(TITULO_CNES);
       return m ? [m[1].padStart(7, '0'), m[2].trim()] : ['', ''];
@@ -203,6 +226,6 @@ export async function lerFonte(arquivo, tipo, regras) {
     fonte.linhas.push(ln);
   }
   if (!fonte.linhas.length) throw new ErroEstrutura(`${nome}: cabeçalho encontrado na aba "${melhor.aba}", mas não há registros.`);
-  fonte.sha256 = await sha256Hex(arquivo.bytes);
+  fonte.sha256 = arquivo.sha256 || (await sha256Hex(arquivo.bytes));
   return fonte;
 }

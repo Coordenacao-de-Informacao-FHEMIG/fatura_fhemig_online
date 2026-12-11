@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { UNIDADES } from '../src/engine/unidades.js';
 import { lerBaseGeral, NOME_TABELA } from './base-geral.mjs';
 import { ehFonteCnes, lerFonteCnes } from './fonte-cnes.mjs';
-import { DA_BASE_GERAL, TIPOS } from './slots-bases.mjs';
+import { DA_BASE_GERAL, TIPOS, cnesDoChecaNoManifesto } from './slots-bases.mjs';
 
 const EXTENSOES = /\.(xlsx|xlsm)$/i;
 const EXTENSOES_GERAL = /\.(csv|xlsx|xlsm)$/i;
@@ -157,6 +157,7 @@ export async function prepararVm(destino) {
     if (manifest.checa.cbo) avisos.push(`${manifest.checa.cbo.caminho.replace(/^bases\//, '')}: ignorada; vale a lista de CBOs assistenciais da base geral.`);
     manifest.checa.cbo = { nome: `CBO assistencial · ${geral.fonte}`, caminho: CAMINHO_CBO };
   }
+  if (geral?.tabelas.profissionais) manifest.checa.cnes = cnesDoChecaNoManifesto(Object.keys(geral.porUnidade.profissionais), geral.fonte, CAMINHO_GERAL);
   if (TIPOS.checa.some(([id]) => !manifest.checa[id])) {
     const faltam = TIPOS.checa.filter(([id]) => !manifest.checa[id]).map(([, , d]) => d);
     avisos.push(`checa/: falta ${faltam.join(', ')}. O ChecaProfissionais fica bloqueado.`);
@@ -200,7 +201,7 @@ export async function prepararVm(destino) {
     .map(([s, t]) => `${s} ${TIPOS[f].every(([id]) => t[id]) ? 'completa' : `${Object.keys(t).length}/${TIPOS[f].length}`}`).join(', ') || 'nenhuma unidade';
   console.log(`Hospitalar: ${resumo('hospitalar')}`);
   console.log(`Ambulatorial: ${resumo('ambulatorial')}`);
-  console.log(`ChecaProfissionais: ${Object.keys(manifest.checa).length}/${TIPOS.checa.length} bases`);
+  console.log(`ChecaProfissionais: ${TIPOS.checa.filter(([id]) => manifest.checa[id]).length}/${TIPOS.checa.length} bases de apoio, CNES de ${Object.keys(manifest.checa.cnes || {}).length} unidades`);
   console.log('dados/vm/bases/manifest.json pronto.');
   return true;
 }

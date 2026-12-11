@@ -58,6 +58,8 @@ if (!FERRAMENTAS.some((f) => f.id === estado.aba)) estado.aba = 'hospitalar';
 const historico = () => armazenamento.ler('fatura.historico.v1', []);
 
 function baseServidor(fid, slotId) {
+  // CNES do Checa: um por unidade (manifesto.checa.cnes[sigla]); ADC e CBO: os mesmos para todas.
+  if (fid === 'checa' && slotId === 'cnes') return (estado.unidade && estado.manifesto.checa?.cnes?.[estado.unidade]) || null;
   if (fid === 'checa') return estado.manifesto.checa?.[slotId] || null;
   if (!estado.unidade) return null;
   return estado.manifesto[fid]?.[estado.unidade]?.[slotId] || null;
@@ -189,7 +191,7 @@ function montarPaineis() {
             <div class="space-y-3">${f.entradas.map(htmlEntrada).join('')}</div>
           </div>
           <div class="border-t border-linha p-6 sm:p-8">
-            ${passo(++n, f.id === 'checa' ? f.tituloBases : 'Bases de conferência', f.id === 'checa' ? 'Bases padrão embutidas no sistema.' : 'Embutidas no sistema e escolhidas automaticamente. Não é preciso selecionar nada.')}
+            ${passo(++n, f.id === 'checa' ? f.tituloBases : 'Bases de conferência', f.id === 'checa' ? 'Embutidas no sistema: o CNES da unidade escolhida no topo, a ADC e o CBO assistencial. Basta enviar o Tasy.' : 'Embutidas no sistema e escolhidas automaticamente. Não é preciso selecionar nada.')}
             <ul class="divide-y divide-linha rounded-lg border border-linha bg-white px-4">${f.bases.map(htmlBase).join('')}
               ${f.sigtap ? `<li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
                 <div class="min-w-0 flex-1 basis-56">
@@ -291,14 +293,14 @@ function atualizarSlots(fid) {
       classe = 'etiqueta-pendente';
       rotulo = 'Pendente';
       texto = 'Arraste o arquivo para cá ou clique em Selecionar arquivo.';
-    } else if (fid !== 'checa' && !estado.unidade) {
+    } else if ((fid !== 'checa' || slot.porUnidade) && !estado.unidade) {
       classe = 'etiqueta-neutra';
       rotulo = 'Aguardando unidade';
       texto = 'Selecione a unidade no topo da tela.';
     } else {
       classe = 'etiqueta-pendente';
       rotulo = 'Indisponível';
-      texto = fid === 'checa' ? 'Base padrão não encontrada no sistema.' : `Ainda não há esta planilha de ${estado.unidade} no sistema. Fale com o administrador.`;
+      texto = fid === 'checa' && !slot.porUnidade ? 'Base padrão não encontrada no sistema.' : `Ainda não há esta planilha de ${estado.unidade} no sistema. Fale com o administrador.`;
     }
     etiqueta.className = `etiqueta ${classe}`;
     etiqueta.textContent = rotulo;
@@ -318,7 +320,7 @@ function pendencias(fid) {
   const p = [];
   if (!estado.unidade) p.push('a unidade');
   for (const s of f.entradas) if (!st.arquivos[s.id]) p.push(s.rotulo.toLowerCase());
-  if (estado.unidade || fid === 'checa') for (const s of f.bases) if (!baseServidor(fid, s.id)) p.push(`${s.rotulo} (indisponível)`);
+  if (estado.unidade || fid === 'checa') for (const s of f.bases) if ((estado.unidade || !s.porUnidade) && !st.arquivos[s.id] && !baseServidor(fid, s.id)) p.push(`${s.rotulo} (indisponível)`);
   return p;
 }
 
@@ -435,7 +437,7 @@ async function processar(fid) {
     await renderizarResultado(painel.querySelector('[data-resultado]'), r, nomeEntrada);
     registrarHistorico(fid, r, nomeEntrada);
     if (!GESTOR_EM_DESENVOLVIMENTO && (await apiDisponivel())) {
-      const arquivos = fid === 'checa' ? [st.arquivos.tasy, st.arquivos.cnes] : [st.arquivos.entrada];
+      const arquivos = fid === 'checa' ? [st.arquivos.tasy, st.arquivos.cnes].filter(Boolean) : [st.arquivos.entrada];
       sha256DeArquivos(arquivos)
         .then((sha) => oferecerEnvio(painel.querySelector('[data-resultado]'), r, { arquivoNome: nomeEntrada, arquivoSha256: sha, versaoRegras: f.versao || '' }))
         .catch((e) => escrever(`Painel gerencial: ${e.message}`, 'text-aviso'));
@@ -684,7 +686,7 @@ function trocarUnidade(sigla) {
   $('#unidade').value = sigla;
   armazenamento.gravar('fatura.unidade', sigla);
   for (const f of FERRAMENTAS) {
-    for (const b of f.bases) if (f.id !== 'checa') estado.ferramentas[f.id].arquivos[b.id] = null;
+    for (const b of f.bases) if (f.id !== 'checa' || b.porUnidade) estado.ferramentas[f.id].arquivos[b.id] = null;
     atualizarSlots(f.id);
   }
 }
